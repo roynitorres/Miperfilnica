@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Administración — MiperfilNica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- SIDEBAR IZQUIERDO -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="logo">
+            <span class="logo-dark">Miperfil</span><span class="logo-blue">Nica</span>
+          </div>
+          <p>Panel de Administración</p>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Categorías del catálogo">
+          <span class="sidebar-label">CATÁLOGO</span>
+
+          <button type="button" class="sidebar-btn active" data-category="Individual">
+            <span class="sidebar-btn-label"><span>📺</span><span>Perfiles Individuales</span></span>
+            <span class="sidebar-count" id="count-individual">0</span>
+          </button>
+
+          <button type="button" class="sidebar-btn" data-category="Dúo">
+            <span class="sidebar-btn-label"><span>🔥</span><span>Combos ×2</span></span>
+            <span class="sidebar-count" id="count-duo">0</span>
+          </button>
+
+          <button type="button" class="sidebar-btn" data-category="Trío">
+            <span class="sidebar-btn-label"><span>👑</span><span>Combos ×3</span></span>
+            <span class="sidebar-count" id="count-trio">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <hr class="sidebar-divider" />
+
+        <button type="button" class="btn-logout" id="btn-logout">
+          <span>↪</span>
+          <span>Cerrar Sesión</span>
+        </button>
+
+        <div class="sidebar-info-card">
+          <strong>miperfilnica.com</strong>
+          <p>Gestiona precios, imágenes y plataformas de combos en vivo.</p>
+          <a href="../index.html" target="_blank" rel="noopener noreferrer" class="sidebar-store-link">
+            ↗ Ver tienda pública
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div>
+          <h1 id="section-title">Administración de Perfiles Individuales</h1>
+          <p id="section-subtitle">
+            Selecciona un perfil para editar precio, imagen o visibilidad en la tienda.
+          </p>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-new-top">
+          + Agregar Nuevo Perfil
+        </button>
+      </header>
+
+      <div class="admin-grid">
+        <!-- CARD 1: LISTA DE PRODUCTOS -->
+        <section class="panel-card">
+          <div class="list-header">
+            <h2 id="list-title">Perfiles Individuales (0)</h2>
+            <span class="list-stats" id="list-stats">0 activos • 0 ocultos</span>
+          </div>
+
+          <div class="product-list" id="product-list">
+            <p class="row-sub">Cargando productos...</p>
+          </div>
+
+          <button type="button" class="btn-add-dashed" id="btn-new-bottom">
+            <strong id="btn-new-bottom-title">⊕ Agregar Nuevo Perfil</strong>
+            <span>Crea un nuevo paquete en esta categoría</span>
+          </button>
+        </section>
+
+        <!-- CARD 2: EDITOR + VISTA PREVIA EN VIVO -->
+        <section class="panel-card">
+          <div class="editor-header">
+            <h2 id="editor-title"> Editar Perfil</h2>
+            <span class="editing-pill" id="editor-pill">Creando nuevo</span>
+          </div>
+
+          <div class="alert-box hidden" id="editor-error" role="alert"></div>
+
+          <form id="product-form" novalidate>
+            <div class="editor-body">
+              <!-- FORMULARIO IZQUIERDA -->
+              <div class="editor-form">
+                <div class="form-group">
+                  <label for="field-nombre" id="label-nombre">Nombre del Perfil *</label>
+                  <input type="text" id="field-nombre" placeholder="Ej. Netflix 1 Perfil" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="field-categoria">Categoría *</label>
+                  <select id="field-categoria">
+                    <option value="Individual">Individual</option>
+                    <option value="Dúo">Dúo (Combo ×2)</option>
+                    <option value="Trío">Trío (Combo ×3)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="field-precio">Precio *</label>
+                  <div class="price-input-wrap">
+                    <span class="price-prefix">C$</span>
+                    <input type="number" id="field-precio" min="1" step="0.01" placeholder="150" required />
+                    <span class="price-suffix" id="precio-duracion-suffix">/ 30 días</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="field-duracion">Duración</label>
+                  <input type="text" id="field-duracion" value="30 días" placeholder="30 días" />
+                </div>
+
+                <!-- CONTROL DINÁMICO PLATAFORMAS (SOLO DÚO Y TRÍO) -->
+                <div class="form-group hidden" id="platforms-section">
+                  <label>Plataformas incluidas en el Combo (✓)</label>
+                  <div class="platforms-box">
+                    <div class="platforms-list" id="platforms-list"></div>
+                    <div class="platform-add-row">
+                      <input
+                        type="text"
+                        id="new-platform-input"
+                        placeholder="+ Agregar plataforma (ej. Spotify)..."
+                      />
+                      <button type="button" class="btn-pill-add" id="btn-add-platform">
+                        + Añadir
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- IMAGEN DEL CARD -->
+                <div class="form-group">
+                  <label>Imagen del Card</label>
+                  <div class="image-picker-row">
+                    <div class="image-thumb-lg" id="editor-thumb">×1</div>
+                    <div class="image-picker-actions">
+                      <input
+                        type="file"
+                        id="field-imagen"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="hidden"
+                      />
+                      <button type="button" class="btn-upload-img" id="btn-pick-image">
+                        🖼️ Cambiar Imagen
+                      </button>
+                      <span class="image-hint" id="image-file-label">JPG, PNG o WEBP • Máx. 2 MB</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SWITCH ACTIVO -->
+                <div class="switch-row">
+                  <label class="switch">
+                    <input type="checkbox" id="field-activo" checked />
+                    <span class="slider"></span>
+                  </label>
+                  <span>Activo (visible al público)</span>
+                </div>
+
+                <!-- SWITCH MÁS VENDIDO -->
+                <div class="bestseller-box">
+                  <span> Marcar como Más Vendido</span>
+                  <label class="switch switch-amber">
+                    <input type="checkbox" id="field-mas-vendido" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- VISTA PREVIA EN VIVO (DERECHA) -->
+              <div class="preview-column">
+                <span class="preview-column-title">Vista Previa en Tienda</span>
+
+                <div class="preview-card" id="preview-card">
+                  <img id="preview-img" class="preview-card-img hidden" alt="Vista previa" />
+
+                  <div class="preview-placeholder" id="preview-placeholder">
+                    <strong id="preview-placeholder-title">PERFIL</strong>
+                    <span>(Imagen / Logo aquí)</span>
+                  </div>
+
+                  <div class="preview-gradient" aria-hidden="true"></div>
+
+                  <div class="preview-content">
+                    <div class="preview-top">
+                      <span class="preview-badge hidden" id="preview-badge">★ Más vendido</span>
+                    </div>
+
+                    <div class="preview-bottom">
+                      <p class="preview-title" id="preview-title">Nombre del Perfil</p>
+                      <div class="preview-price-row">
+                        <span class="preview-price" id="preview-price">C$0</span>
+                        <span class="preview-duration" id="preview-duration">/ 30 días</span>
+                      </div>
+
+                      <ul class="preview-platforms hidden" id="preview-platforms"></ul>
+
+                      <div class="preview-wa-btn"> Comprar ahora</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="editor-divider" style="margin: 20px 0;" />
+
+            <div class="editor-footer">
+              <button type="button" class="btn-secondary" id="btn-cancel">✕ Cancelar</button>
+              <button type="submit" class="btn-primary" id="btn-save"> Guardar Cambios</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="../js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Entorno virtual y caché de Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Variables de entorno (NUNCA subir secretos a Git)
+.env
+backend/.env
+
+# Imágenes subidas en desarrollo/producción
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Sistema operativo / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.db 

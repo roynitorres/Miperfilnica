@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiperfilNica — Perfiles y Combos de Streaming en Nicaragua</title>
+  <meta name="description"
+    content="Consulta precios en Córdobas de perfiles individuales y combos de streaming en Nicaragua. Entrega rápida por WhatsApp y garantía de 30 días." />
+
+  <!-- Tipografía Inter (misma del diseño en Figma) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Bootstrap Icons (solo íconos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <!-- 1. NAVBAR -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#inicio" class="logo" aria-label="MiperfilNica Inicio">
+        <span class="logo-dark">Miperfil</span><span class="logo-blue">Nica</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+        ☰
+      </button>
+
+      <div class="nav-right" id="nav-menu">
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#inicio" class="nav-link active">Inicio</a>
+          <a href="#como-funciona" class="nav-link">¿Cómo funciona?</a>
+          <a href="#servicios" class="nav-link">Nuestros servicios</a>
+        </nav>
+
+        <a href="#" class="btn btn-wa-dark" data-whatsapp="Hola, quiero consultar y comprar un perfil en MiperfilNica."
+          target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-whatsapp"></i>Comprar ahora
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. HERO SECTION -->
+    <section class="hero" id="inicio">
+      <!-- Puedes colocar tu foto real en frontend/img/hero.jpg y activarla en styles.css -->
+      <div class="hero-bg-placeholder" aria-hidden="true">
+
+      </div>
+      <div class="hero-gradient" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <h1>Tu entretenimiento favorito al mejor precio</h1>
+        <p class="hero-subtitle">
+          Consulta precios en Córdobas de perfiles individuales y combos en Nicaragua. Atención rápida y garantía todo
+          el mes.
+        </p>
+        <div class="cta-group">
+          <a href="#servicios" class="btn btn-primary">Ver perfiles ↓</a>
+          <a href="#" class="btn btn-wa-dark" data-whatsapp="Hola, quiero comprar un perfil en MiperfilNica."
+            target="_blank" rel="noopener noreferrer">
+            Comprar ahora
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ¿POR QUÉ ELEGIRNOS? -->
+    <section class="section-container why-section">
+      <div class="why-box">
+        <div class="why-intro">
+          <h2>¿Por qué elegirnos?</h2>
+          <p>
+            En MiperfilNica disfrutas tus plataformas favoritas sin complicaciones, con precios claros en Córdobas y
+            atención personalizada.
+          </p>
+        </div>
+
+        <div class="why-reasons">
+          <div class="reason-item">
+            <div class="reason-icon" aria-hidden="true">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <h3>Pagos Seguros</h3>
+          </div>
+
+          <div class="reason-item">
+            <div class="reason-icon" aria-hidden="true">
+              <i class="bi bi-lightning-charge"></i>
+            </div>
+            <h3>Entrega Rápida</h3>
+          </div>
+
+          <div class="reason-item">
+            <div class="reason-icon" aria-hidden="true">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <h3>Garantia de 30 Dias</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIVISOR 300px -->
+    <div class="divider-wrap" id="servicios">
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- 4. CATÁLOGO: PERFILES INDIVIDUALES -->
+    <section class="section-container catalog-section" id="individuales">
+      <div class="section-header">
+        <h2>Elije tus plataformas favoritas</h2>
+        <p>Elige tu plataforma favorita por 30 días</p>
+      </div>
+
+      <div class="carousel-wrapper" data-target="carousel-individual">
+        <button class="carousel-btn prev" type="button" aria-label="Anterior">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <div class="carousel-track track-individual" id="carousel-individual" aria-live="polite">
+          <p class="loading-msg">Cargando perfiles individuales...</p>
+        </div>
+
+        <button class="carousel-btn next" type="button" aria-label="Siguiente">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- BANNER COMBOS x2 -->
+    <section class="section-container banner-section">
+      <div class="promo-banner banner-duo">
+
+        <div class="banner-gradient" aria-hidden="true"></div>
+
+        <div class="banner-content">
+          <span class="promo-pill"> DESCUENTO ESPECIAL • COMBOS ×2</span>
+          <h2>Lleva 2 plataformas y ahorra hasta 20% cada mes</h2>
+          <p>
+            Arma tu Combo ×2 con tus plataformas favoritas desde C$230 / 30 días, entrega rápida y garantía completa.
+          </p>
+          <div class="cta-group">
+            <a href="#combos-duo" class="btn btn-white">Ver Combos ×2 ↓</a>
+            <a href="#" class="btn btn-wa" data-whatsapp="Hola, me interesa contratar un Combo ×2 en MiperfilNica."
+              target="_blank" rel="noopener noreferrer">
+              Comprar ahora
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIVISOR 300px -->
+    <div class="divider-wrap">
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- 5. CATÁLOGO: COMBOS x2 -->
+    <section class="section-container catalog-section" id="combos-duo">
+      <div class="section-header">
+        <h2>Combos ×2</h2>
+        <p>Dos plataformas juntas con descuento mensual.</p>
+      </div>
+      <div class="carousel-wrapper" data-target="carousel-duo">
+        <button class="carousel-btn prev" type="button" aria-label="Anterior">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <div class="carousel-track track-duo" id="carousel-duo" aria-live="polite">
+          <p class="loading-msg">Cargando Combos ×2...</p>
+        </div>
+        <button class="carousel-btn next" type="button" aria-label="Siguiente">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- 6. CONTRATACIÓN EN 3 PASOS (SIN BACKGROUND) -->
+    <section class="section-container steps-section" id="como-funciona">
+      <h2 class="steps-title">Contratación en 3 pasos</h2>
+
+      <div class="steps-flow">
+        <div class="step-item">
+          <div class="step-circle step-blue" aria-hidden="true">
+            <i class="bi bi-person-check"></i>
+          </div>
+          <p>1. Elige tu perfil favorito</p>
+        </div>
+
+        <div class="step-arrow" aria-hidden="true">
+          <i class="bi bi-arrow-right"></i>
+        </div>
+
+        <div class="step-item">
+          <div class="step-circle step-blue" aria-hidden="true">
+            <i class="bi bi-credit-card"></i>
+          </div>
+          <p>2. Realiza el pago en efectivo o transferencia</p>
+        </div>
+
+        <div class="step-arrow" aria-hidden="true">
+          <i class="bi bi-arrow-right"></i>
+        </div>
+
+        <div class="step-item">
+          <div class="step-circle step-green" aria-hidden="true">
+            <i class="bi bi-key"></i>
+          </div>
+          <p>3. Obtén tus credenciales en 5 minutos</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNER COMBOS x3 -->
+    <section class="section-container banner-section">
+      <div class="promo-banner banner-trio">
+        
+        <div class="banner-gradient" aria-hidden="true"></div>
+
+        <div class="banner-content">
+          <span class="promo-pill"> MÁXIMO AHORRO • COMBOS ×3</span>
+          <h2>3 plataformas juntas al mejor precio del mes</h2>
+          <p>
+            Cine, series y música desde C$300 / 30 días con nuestro mayor descuento en MiperfilNica.
+          </p>
+          <div class="cta-group">
+            <a href="#combos-trio" class="btn btn-white">Ver Combos ×3 ↓</a>
+            <a href="#" class="btn btn-wa" data-whatsapp="Hola, me interesa contratar un Combo ×3 en MiperfilNica."
+              target="_blank" rel="noopener noreferrer">
+              Comprar ahora
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIVISOR 300px -->
+    <div class="divider-wrap">
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- 7. CATÁLOGO: COMBOS x3 -->
+    <section class="section-container catalog-section" id="combos-trio">
+      <div class="section-header">
+        <h2>Combos ×3</h2>
+        <p>Máximo ahorro por tres plataformas durante 30 días — desliza de izquierda a derecha</p>
+      </div>
+
+      <div class="carousel-wrapper" data-target="carousel-trio">
+        <button class="carousel-btn prev" type="button" aria-label="Anterior">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <div class="carousel-track track-trio" id="carousel-trio" aria-live="polite">
+          <p class="loading-msg">Cargando Combos ×3...</p>
+        </div>
+
+        <button class="carousel-btn next" type="button" aria-label="Siguiente">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 8. CTA FINAL -->
+    <section class="section-container final-cta-section">
+      <div class="final-cta-box">
+        <h2>¿Listo para contratar ahora?</h2>
+        <p>
+          Escríbenos directamente por WhatsApp, elige tu perfil o combo favorito y obtén tus credenciales en 5 minutos.
+        </p>
+        <a href="#" class="btn btn-wa btn-lg" data-whatsapp="Hola, quiero contratar un perfil o combo en MiperfilNica."
+          target="_blank" rel="noopener noreferrer">
+          Comprar ahora por WhatsApp
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. FOOTER (4 COLUMNAS) -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-columns">
+        <div class="footer-col footer-brand">
+          <div class="logo">
+            <span class="logo-white">Miperfil</span><span class="logo-blue-light">Nica</span>
+          </div>
+          <p>
+            Tu tienda de perfiles y combos de streaming en Nicaragua. Precios claros en Córdobas, entrega rápida y
+            garantía de 30 días.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navegación</h4>
+          <a href="#inicio">Inicio</a>
+          <a href="#como-funciona">Cómo funciona</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Combos</h4>
+          <a href="#individuales">Individuales</a>
+          <a href="#combos-duo">Dúos</a>
+          <a href="#combos-trio">Combos ×3</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Contáctanos</h4>
+          <p> Teléfono: +505 7614-5799</p>
+          <p> Correo: contacto@miperfilnica.com</p>
+        </div>
+      </div>
+
+      <hr class="footer-divider" />
+
+      <div class="footer-bottom">
+        <p>© 2026 MiperfilNica — Todos los derechos reservados.</p>
+        <p class="footer-credit">Elaborado por Ing. Royni Torres</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+
+</html>

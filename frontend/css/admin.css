@@ -1,0 +1,1124 @@
+/* =========================================================
+   MiperfilNica — Panel Admin & Login (Figma nodes 99:805 / 99:1021)
+   ========================================================= */
+:root {
+  --bg-app: #f5f6fa;
+  --bg-input: #f8f9fd;
+  --bg-soft-blue: #eef0fd;
+  --white: #ffffff;
+  --navy: #1c2453;
+  --primary: #2635da;
+  --primary-bright: #3c46f3;
+  --primary-light: #8b93ff;
+  --border: #e6e6e6;
+  --text-muted: #5b6387;
+  --text-on-dark: #b6bce0;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --amber-bg: #fef3c7;
+  --amber-text: #92400e;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --shadow-sm: 0 4px 14px rgba(28, 36, 84, 0.07);
+  --shadow-card: 0 10px 24px rgba(28, 36, 84, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-app);
+  color: var(--navy);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --- Logo --- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo-dark {
+  color: var(--navy);
+}
+
+.logo-blue {
+  color: var(--primary);
+}
+
+/* --- Botones --- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-bright) 100%);
+  box-shadow: 0 4px 14px rgba(38, 53, 218, 0.25);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-full {
+  width: 100%;
+  font-size: 14px;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  transition: background-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-input);
+}
+
+/* --- Formularios --- */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.form-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="number"],
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-input);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--primary);
+  background-color: var(--white);
+}
+
+.alert-box {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: var(--danger-bg);
+  border: 1px solid #fecaca;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* =========================================================
+   PANTALLA LOGIN (4. Admin - Login)
+   ========================================================= */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-card h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.login-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: -6px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.back-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+/* =========================================================
+   DASHBOARD ADMIN (3. Panel de Gestión)
+   ========================================================= */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* --- Sidebar --- */
+.sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  background-color: var(--white);
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.sidebar-brand {
+  padding-left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-brand .logo {
+  font-size: 22px;
+}
+
+.sidebar-brand p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  padding-left: 4px;
+  margin-bottom: 2px;
+}
+
+.sidebar-btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: var(--white);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s ease;
+}
+
+.sidebar-btn:hover:not(.active) {
+  background-color: var(--bg-input);
+}
+
+.sidebar-btn-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--bg-app);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sidebar-btn.active {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-bright) 100%);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.sidebar-btn.active .sidebar-count {
+  background-color: var(--navy);
+  color: var(--white);
+}
+
+.sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sidebar-divider {
+  border: none;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.btn-logout {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--danger);
+  transition: background-color 0.15s ease;
+}
+
+.btn-logout:hover {
+  background-color: var(--danger-bg);
+}
+
+.sidebar-info-card {
+  background-color: var(--navy);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-info-card strong {
+  font-size: 13px;
+  color: var(--primary-light);
+}
+
+.sidebar-info-card p {
+  font-size: 12px;
+  color: var(--text-on-dark);
+}
+
+.sidebar-store-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--white);
+  margin-top: 4px;
+  display: inline-block;
+}
+
+.sidebar-store-link:hover {
+  text-decoration: underline;
+}
+
+/* --- Área principal --- */
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.admin-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* --- Toast de notificaciones --- */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 999;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  background-color: var(--navy);
+  box-shadow: var(--shadow-card);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.success {
+  background-color: #15803d;
+}
+
+.toast.error {
+  background-color: var(--danger);
+}
+
+/* --- Grid de 2 Cards Principales --- */
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(380px, 500px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.panel-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* --- Card 1: Lista de Productos --- */
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.list-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.list-stats {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-row {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.product-row:hover {
+  border-color: rgba(38, 53, 218, 0.45);
+}
+
+.product-row.selected {
+  background-color: var(--bg-soft-blue);
+  border: 2px solid var(--primary);
+}
+
+.row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.row-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: var(--primary);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.row-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.row-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-row.selected .row-sub {
+  color: var(--primary);
+}
+
+.row-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.row-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  min-width: 52px;
+  text-align: right;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--primary);
+}
+
+.icon-btn.danger:hover {
+  border-color: var(--danger);
+  background-color: var(--danger-bg);
+}
+
+.btn-add-dashed {
+  width: 100%;
+  background-color: var(--bg-soft-blue);
+  border: 1px dashed rgba(60, 70, 243, 0.45);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-add-dashed:hover {
+  background-color: #e0e4fc;
+}
+
+.btn-add-dashed strong {
+  font-size: 14px;
+  color: var(--primary);
+}
+
+.btn-add-dashed span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* --- Toggle Switch (CSS puro, fiel al Figma) --- */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background-color: var(--border);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--white);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.switch input:checked + .slider {
+  background-color: var(--green);
+}
+
+.switch.switch-amber input:checked + .slider {
+  background-color: var(--amber);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(18px);
+}
+
+/* --- Card 2: Editor + Vista Previa en vivo --- */
+.editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.editor-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.editing-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--bg-soft-blue);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.editor-body {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.editor-form {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.price-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-input);
+}
+
+.price-input-wrap:focus-within {
+  border-color: var(--primary);
+  background-color: var(--white);
+}
+
+.price-prefix {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.price-input-wrap input {
+  border: none !important;
+  background: transparent !important;
+  padding: 10px 4px !important;
+  flex: 1;
+  min-width: 0;
+}
+
+.price-suffix {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Control dinámico de plataformas incluidas */
+.platforms-box {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.platforms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.platform-chip {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.platform-chip-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.platform-chip-check {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.platform-remove {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 6px;
+}
+
+.platform-remove:hover {
+  color: var(--danger);
+}
+
+.platform-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.platform-add-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  background-color: var(--white) !important;
+}
+
+.btn-pill-add {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--bg-soft-blue);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.btn-pill-add:hover {
+  background-color: #dce0fb;
+}
+
+/* Imagen del card */
+.image-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.image-thumb-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background-color: var(--primary);
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.image-thumb-lg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-picker-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.btn-upload-img {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.btn-upload-img:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.image-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.bestseller-box {
+  background-color: var(--amber-bg);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bestseller-box span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber-text);
+}
+
+/* --- Columna Vista Previa en Tienda --- */
+.preview-column {
+  width: 266px;
+  flex-shrink: 0;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-column-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.preview-card {
+  position: relative;
+  width: 234px;
+  height: 360px;
+  border-radius: 18px;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.preview-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-placeholder {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  height: 122px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.preview-placeholder strong {
+  font-size: 18px;
+  color: rgba(38, 53, 218, 0.9);
+  text-transform: uppercase;
+}
+
+.preview-placeholder span {
+  font-size: 10px;
+  color: rgba(91, 99, 135, 0.7);
+}
+
+.preview-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 36, 83, 0) 0%,
+    rgba(28, 36, 83, 0) 30%,
+    rgba(28, 36, 83, 0.76) 46%,
+    rgba(28, 36, 83, 0.95) 66%,
+    rgba(28, 36, 83, 0.99) 100%
+  );
+}
+
+.preview-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.preview-top {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 24px;
+}
+
+.preview-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: var(--amber);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.preview-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  text-align: center;
+}
+
+.preview-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.preview-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.preview-duration {
+  font-size: 12px;
+  color: var(--text-on-dark);
+}
+
+.preview-platforms {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+
+.preview-platforms li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--white);
+}
+
+.preview-platforms .check {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.preview-wa-btn {
+  width: 100%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background-color: var(--green);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.editor-divider {
+  border: none;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* --- Responsive Admin --- */
+@media (max-width: 1200px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .admin-main {
+    padding: 20px;
+  }
+
+  .editor-body {
+    flex-direction: column;
+  }
+
+  .preview-column {
+    width: 100%;
+  }
+}

@@ -1,0 +1,10 @@
+fastapi[standard]
+sqlalchemy
+psycopg[binary]
+alembic
+pydantic-settings
+pwdlib[argon2]
+pyjwt
+pillow
+slowapi
+gunicorn

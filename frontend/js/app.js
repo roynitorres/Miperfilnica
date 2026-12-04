@@ -1,0 +1,279 @@
+import {
+  CONFIG,
+  buildImageUrl,
+  buildWhatsAppUrl,
+  formatCordobas,
+} from "./config.js";
+
+// =========================================================
+// 1. BOTONES GLOBALES DE WHATSAPP Y MENÚ MÓVIL
+// =========================================================
+function initWhatsAppButtons() {
+  const buttons = document.querySelectorAll("[data-whatsapp]");
+  buttons.forEach((btn) => {
+    const mensaje = btn.getAttribute("data-whatsapp") || "Hola, quiero información de MiperfilNica.";
+    btn.setAttribute("href", buildWhatsAppUrl(mensaje));
+  });
+}
+
+function initMobileMenu() {
+  const toggle = document.getElementById("menu-toggle");
+  const navMenu = document.getElementById("nav-menu");
+  if (!toggle || !navMenu) return;
+
+  toggle.addEventListener("click", () => {
+    const isOpen = navMenu.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  navMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navMenu.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
+// =========================================================
+// 2. CONSTRUCCIÓN SEGURA DE CARDS (ANTI-XSS CON textContent)
+// =========================================================
+function getCardStyleClass(categoria) {
+  if (categoria === "Dúo") return "card-duo";
+  if (categoria === "Trío") return "card-trio";
+  return "card-individual";
+}
+
+function getPlaceholderLabel(producto) {
+  if (producto.categoria === "Dúo") return "COMBO";
+  if (producto.categoria === "Trío") return "TRÍO";
+  return producto.nombre.split(" ")[0] || "PERFIL";
+}
+
+function createPlaceholderElement(producto) {
+  const box = document.createElement("div");
+  box.className = "card-placeholder";
+
+  const title = document.createElement("p");
+  title.className = "card-placeholder-title";
+  title.textContent = getPlaceholderLabel(producto);
+
+  const sub = document.createElement("p");
+  sub.className = "card-placeholder-sub";
+  sub.textContent = "(Imagen / Logo aquí)";
+
+  box.append(title, sub);
+  return box;
+}
+
+function createProductCard(producto) {
+  const card = document.createElement("article");
+  card.className = `product-card ${getCardStyleClass(producto.categoria)}`;
+
+  // Imagen real subida en uploads/ o placeholder limpio si aún no tiene foto
+  const imageUrl = buildImageUrl(producto.imagen);
+  if (imageUrl) {
+    const img = document.createElement("img");
+    img.className = "card-bg-img";
+    img.src = imageUrl;
+    img.alt = producto.nombre;
+    img.loading = "lazy";
+    img.addEventListener("error", () => {
+      img.replaceWith(createPlaceholderElement(producto));
+    });
+    card.appendChild(img);
+  } else {
+    card.appendChild(createPlaceholderElement(producto));
+  }
+
+  // Degradado inferior Navy (#1C2453)
+  const gradient = document.createElement("div");
+  gradient.className = "card-gradient";
+  gradient.setAttribute("aria-hidden", "true");
+  card.appendChild(gradient);
+
+  // Capa de contenido
+  const content = document.createElement("div");
+  content.className = "card-content";
+
+  // Parte superior: SOLO badge "★ Más vendido" cuando aplica (sin etiquetas de categoría)
+  const top = document.createElement("div");
+  top.className = "card-top";
+  if (producto.es_mas_vendido) {
+    const badge = document.createElement("span");
+    badge.className = "badge-bestseller";
+    badge.textContent = "★ Más vendido";
+    top.appendChild(badge);
+  }
+  content.appendChild(top);
+
+  // Parte inferior sobre el degradado
+  const bottom = document.createElement("div");
+  bottom.className = "card-bottom";
+
+  const title = document.createElement("h3");
+  title.className = "card-title";
+  title.textContent = producto.nombre;
+  bottom.appendChild(title);
+
+  // Precio en Córdobas + duración
+  const priceRow = document.createElement("div");
+  priceRow.className = "card-price-row";
+
+  const price = document.createElement("span");
+  price.className = "card-price";
+  price.textContent = formatCordobas(producto.precio);
+
+  const duration = document.createElement("span");
+  duration.className = "card-duration";
+  duration.textContent = `/ ${producto.duracion}`;
+
+  priceRow.append(price, duration);
+  bottom.appendChild(priceRow);
+
+  // Lista con ✓ de plataformas_incluidas SOLO en Dúo y Trío
+  const esCombo = producto.categoria === "Dúo" || producto.categoria === "Trío";
+  if (esCombo && Array.isArray(producto.plataformas_incluidas) && producto.plataformas_incluidas.length > 0) {
+    const ul = document.createElement("ul");
+    ul.className = "card-platforms";
+
+    producto.plataformas_incluidas.forEach((plataforma) => {
+      const li = document.createElement("li");
+      li.className = "card-platform-item";
+
+      const check = document.createElement("span");
+      check.className = "card-check";
+      check.textContent = "✓";
+
+      const name = document.createElement("span");
+      name.textContent = plataforma;
+
+      li.append(check, name);
+      ul.appendChild(li);
+    });
+
+    bottom.appendChild(ul);
+  }
+
+  // Botón Comprar ahora (WhatsApp con mensaje prellenado)
+  const precioTexto = formatCordobas(producto.precio);
+  const mensajeWa = `Hola, quiero comprar "${producto.nombre}" (${precioTexto} / ${producto.duracion}) en ${CONFIG.BRAND_NAME}.`;
+
+  const buyBtn = document.createElement("a");
+  buyBtn.className = "btn btn-wa card-btn";
+  buyBtn.href = buildWhatsAppUrl(mensajeWa);
+  buyBtn.target = "_blank";
+  buyBtn.rel = "noopener noreferrer";
+  buyBtn.textContent = " Comprar ahora";
+  bottom.appendChild(buyBtn);
+
+  content.appendChild(bottom);
+  card.appendChild(content);
+
+  return card;
+}
+
+// =========================================================
+// 3. CARRUSELES (FLECHAS FLOTANTES)
+// =========================================================
+function setupCarousel(trackId, totalItems) {
+  const track = document.getElementById(trackId);
+  const wrapper = document.querySelector(`.carousel-wrapper[data-target="${trackId}"]`);
+  if (!track || !wrapper) return;
+
+  const prevBtn = wrapper.querySelector(".prev");
+  const nextBtn = wrapper.querySelector(".next");
+
+  if (totalItems <= 1) {
+    if (prevBtn) prevBtn.style.display = "none";
+    if (nextBtn) nextBtn.style.display = "none";
+    return;
+  }
+
+  if (prevBtn) prevBtn.style.display = "";
+  if (nextBtn) nextBtn.style.display = "";
+
+  const getStep = () => {
+    const firstCard = track.querySelector(".product-card");
+    return firstCard ? firstCard.offsetWidth + 20 : 310;
+  };
+
+  const updateArrows = () => {
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (prevBtn) prevBtn.disabled = track.scrollLeft <= 2;
+    if (nextBtn) nextBtn.disabled = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+  };
+
+  prevBtn.onclick = () => {
+    track.scrollBy({ left: -getStep(), behavior: "smooth" });
+  };
+
+  nextBtn.onclick = () => {
+    track.scrollBy({ left: getStep(), behavior: "smooth" });
+  };
+
+  track.addEventListener("scroll", updateArrows);
+  window.addEventListener("resize", updateArrows);
+  requestAnimationFrame(updateArrows);
+}
+
+// =========================================================
+// 4. CARGA DEL CATÁLOGO DESDE FASTAPI
+// =========================================================
+function renderCategory(trackId, productos) {
+  const track = document.getElementById(trackId);
+  if (!track) return;
+
+  track.replaceChildren();
+
+  if (productos.length === 0) {
+    const msg = document.createElement("p");
+    msg.className = "empty-msg";
+    msg.textContent = "Próximamente más opciones disponibles en esta categoría.";
+    track.appendChild(msg);
+    setupCarousel(trackId, 0);
+    return;
+  }
+
+  productos.forEach((producto) => {
+    track.appendChild(createProductCard(producto));
+  });
+
+  setupCarousel(trackId, productos.length);
+}
+
+async function loadCatalog() {
+  try {
+    const response = await fetch(`${CONFIG.API_BASE_URL}/api/productos`);
+    if (!response.ok) {
+      throw new Error(`Error HTTP ${response.status}`);
+    }
+
+    const productos = await response.json();
+
+    const individuales = productos.filter((p) => p.categoria === "Individual");
+    const duos = productos.filter((p) => p.categoria === "Dúo");
+    const trios = productos.filter((p) => p.categoria === "Trío");
+
+    renderCategory("carousel-individual", individuales);
+    renderCategory("carousel-duo", duos);
+    renderCategory("carousel-trio", trios);
+  } catch (error) {
+    console.error("Error cargando catálogo:", error);
+    ["carousel-individual", "carousel-duo", "carousel-trio"].forEach((id) => {
+      const track = document.getElementById(id);
+      if (!track) return;
+      track.replaceChildren();
+      const msg = document.createElement("p");
+      msg.className = "error-msg";
+      msg.textContent = "No se pudo conectar con el servidor. Verifica que FastAPI esté corriendo.";
+      track.appendChild(msg);
+    });
+  }
+}
+
+// Inicialización
+document.addEventListener("DOMContentLoaded", () => {
+  initWhatsAppButtons();
+  initMobileMenu();
+  loadCatalog();
+});
