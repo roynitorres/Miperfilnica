@@ -47,6 +47,9 @@ const state = {
 
 // Referencias DOM
 const el = {
+  adminLayout: document.getElementById("admin-layout"),
+  btnSidebarToggle: document.getElementById("btn-sidebar-toggle"),
+  btnSidebarClose: document.getElementById("btn-sidebar-close"),
   sidebarBtns: document.querySelectorAll(".sidebar-btn"),
   countIndividual: document.getElementById("count-individual"),
   countDuo: document.getElementById("count-duo"),
@@ -90,7 +93,8 @@ const el = {
   previewImg: document.getElementById("preview-img"),
   previewPlaceholder: document.getElementById("preview-placeholder"),
   previewPlaceholderTitle: document.getElementById("preview-placeholder-title"),
-  previewBadge: document.getElementById("preview-badge"),
+  previewCard: document.getElementById("preview-card"),
+  previewFeaturedHeader: document.getElementById("preview-featured-header"),
   previewTitle: document.getElementById("preview-title"),
   previewPrice: document.getElementById("preview-price"),
   previewDuration: document.getElementById("preview-duration"),
@@ -402,7 +406,8 @@ function updateLivePreview() {
   el.previewTitle.textContent = nombre;
   el.previewPrice.textContent = formatCordobas(precio);
   el.previewDuration.textContent = `/ ${duracion}`;
-  el.previewBadge.classList.toggle("hidden", !esMasVendido);
+  el.previewCard.classList.toggle("preview-featured", esMasVendido);
+  el.previewFeaturedHeader.classList.toggle("hidden", !esMasVendido);
 
   // Imagen o Placeholder en Vista Previa
   const imgSrc = state.pendingObjectUrl || buildImageUrl(state.currentImagePath);
@@ -650,6 +655,25 @@ async function handleFormSubmit(e) {
 // 4. EVENTOS E INICIALIZACIÓN
 // =========================================================
 function bindEvents() {
+  const setSidebarCollapsed = (collapsed) => {
+    el.adminLayout.classList.toggle("sidebar-collapsed", collapsed);
+    localStorage.setItem("miperfilnica_sidebar_collapsed", collapsed ? "1" : "0");
+  };
+
+  // En móvil inicia oculto; en escritorio recuerda tu última preferencia
+  const savedCollapsed = localStorage.getItem("miperfilnica_sidebar_collapsed");
+  if (savedCollapsed === "1" || (savedCollapsed === null && window.innerWidth <= 820)) {
+    el.adminLayout.classList.add("sidebar-collapsed");
+  }
+
+  el.btnSidebarToggle?.addEventListener("click", () => {
+    const isCollapsed = el.adminLayout.classList.contains("sidebar-collapsed");
+    setSidebarCollapsed(!isCollapsed);
+  });
+
+  el.btnSidebarClose?.addEventListener("click", () => {
+    setSidebarCollapsed(true);
+  });
   el.sidebarBtns.forEach((btn) => {
     btn.addEventListener("click", () => setActiveCategory(btn.dataset.category, true));
   });

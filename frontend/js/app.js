@@ -69,6 +69,20 @@ function createProductCard(producto) {
   const card = document.createElement("article");
   card.className = `product-card ${getCardStyleClass(producto.categoria)}`;
 
+  // Si es destacado: agrega borde/esquinas 30px y la cabecera superior "El Más Vendido"
+  if (producto.es_mas_vendido) {
+    card.classList.add("card-featured");
+
+    const header = document.createElement("div");
+    header.className = "card-featured-header";
+    header.textContent = "El Más Vendido";
+    card.appendChild(header);
+  }
+
+  // Cuerpo del card (misma altura en normales y destacados para alinearlos por la base)
+  const body = document.createElement("div");
+  body.className = "card-body";
+
   // Imagen real subida en uploads/ o placeholder limpio si aún no tiene foto
   const imageUrl = buildImageUrl(producto.imagen);
   if (imageUrl) {
@@ -80,33 +94,21 @@ function createProductCard(producto) {
     img.addEventListener("error", () => {
       img.replaceWith(createPlaceholderElement(producto));
     });
-    card.appendChild(img);
+    body.appendChild(img);
   } else {
-    card.appendChild(createPlaceholderElement(producto));
+    body.appendChild(createPlaceholderElement(producto));
   }
 
-  // Degradado inferior Navy (#1C2453)
+  // Degradado inferior Navy
   const gradient = document.createElement("div");
   gradient.className = "card-gradient";
   gradient.setAttribute("aria-hidden", "true");
-  card.appendChild(gradient);
+  body.appendChild(gradient);
 
-  // Capa de contenido
+  // Capa de contenido (alineada al fondo)
   const content = document.createElement("div");
   content.className = "card-content";
 
-  // Parte superior: SOLO badge "★ Más vendido" cuando aplica (sin etiquetas de categoría)
-  const top = document.createElement("div");
-  top.className = "card-top";
-  if (producto.es_mas_vendido) {
-    const badge = document.createElement("span");
-    badge.className = "badge-bestseller";
-    badge.textContent = "★ Más vendido";
-    top.appendChild(badge);
-  }
-  content.appendChild(top);
-
-  // Parte inferior sobre el degradado
   const bottom = document.createElement("div");
   bottom.className = "card-bottom";
 
@@ -163,11 +165,12 @@ function createProductCard(producto) {
   buyBtn.href = buildWhatsAppUrl(mensajeWa);
   buyBtn.target = "_blank";
   buyBtn.rel = "noopener noreferrer";
-  buyBtn.textContent = " Comprar ahora";
+  buyBtn.textContent = "Comprar ahora";
   bottom.appendChild(buyBtn);
 
   content.appendChild(bottom);
-  card.appendChild(content);
+  body.appendChild(content);
+  card.appendChild(body);
 
   return card;
 }
