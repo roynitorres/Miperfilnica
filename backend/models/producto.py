@@ -42,6 +42,7 @@ class Producto(Base):
 
     es_mas_vendido: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     activo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    orden: Mapped[int] = mapped_column(Integer, nullable=False, default=0, index=True)
 
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -49,3 +50,7 @@ class Producto(Base):
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
+
+
+
+   

@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from core.config import settings
@@ -15,6 +15,17 @@ from routers.auth import router as auth_router
 from routers.productos import router as productos_router
 
 Base.metadata.create_all(bind=engine)
+
+
+def asegurar_columna_orden() -> None:
+    columnas = {col["name"] for col in inspect(engine).get_columns("productos")}
+    if "orden" not in columnas:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE productos ADD COLUMN orden INTEGER NOT NULL DEFAULT 0"))
+            conn.execute(text("UPDATE productos SET orden = id"))
+
+
+asegurar_columna_orden()
 
 app = FastAPI(
     title=settings.APP_NAME,

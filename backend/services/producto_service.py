@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from models.producto import CategoriaProducto, Producto
@@ -20,7 +20,7 @@ def listar_productos(
     if categoria is not None:
         consulta = consulta.where(Producto.categoria == categoria)
 
-    consulta = consulta.order_by(Producto.id.asc())
+    consulta = consulta.order_by(Producto.orden.asc(), Producto.id.asc())
     return list(db.scalars(consulta).all())
 
 
@@ -40,6 +40,13 @@ def crear_producto(db: Session, datos: ProductoCreate) -> Producto:
 
     if campos["categoria"] == CategoriaProducto.INDIVIDUAL:
         campos["plataformas_incluidas"] = None
+
+    max_orden = db.scalar(
+        select(func.coalesce(func.max(Producto.orden), 0)).where(
+            Producto.categoria == campos["categoria"]
+        )
+    )
+    campos["orden"] = (max_orden or 0) + 1
 
     nuevo_producto = Producto(**campos)
     db.add(nuevo_producto)
@@ -107,3 +114,16 @@ def eliminar_producto(db: Session, producto_id: int) -> Producto:
 
     upload_service.eliminar_imagen(imagen_anterior)
     return producto
+
+
+def reordenar_productos(db: Session, ids: list[int]) -> None:
+    productos = list(db.scalars(select(Producto).where(Producto.id.in_(ids))).all())
+    mapa = {p.id: p for p in productos}
+
+    if len(mapa) != len(ids):
+        raise HTTPException(status_code=404, detail="Uno o más productos no existen")
+
+    for posicion, prod_id in enumerate(ids, start=1):
+        mapa[prod_id].orden = posicion
+
+    db.commit()

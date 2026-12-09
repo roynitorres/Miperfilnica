@@ -5,7 +5,7 @@ from dependencies.auth import get_current_admin
 from dependencies.db import get_db
 from models.administrador import Administrador
 from models.producto import CategoriaProducto
-from schemas.producto import ProductoCreate, ProductoResponse, ProductoUpdate
+from schemas.producto import ProductoCreate, ProductoReordenar, ProductoResponse, ProductoUpdate
 from services import producto_service, upload_service
 
 router = APIRouter(prefix="/api/productos", tags=["Productos"])
@@ -54,6 +54,14 @@ def crear_producto(
 ):
     return producto_service.crear_producto(db, datos)
 
+@router.patch("/reordenar")
+def reordenar_productos(
+    datos: ProductoReordenar,
+    db: Session = Depends(get_db),
+    _admin: Administrador = Depends(get_current_admin),
+):
+    producto_service.reordenar_productos(db, datos.ids)
+    return {"mensaje": "Orden actualizado correctamente"}
 
 @router.patch("/{producto_id}", response_model=ProductoResponse)
 def actualizar_producto(

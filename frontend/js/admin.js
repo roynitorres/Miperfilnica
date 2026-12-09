@@ -2,34 +2,40 @@ import { CONFIG, buildImageUrl, formatCordobas } from "./config.js";
 
 const CATEGORY_META = {
   Individual: {
+    categoryLabel: "Perfil Individual",
     headerTitle: "Administración de Perfiles Individuales",
-    headerSub: "Selecciona un perfil para editar precio, imagen o visibilidad en la tienda.",
+    headerSub: "Gestiona precios e imágenes de tus perfiles. Estos alimentan el selector de combos.",
     listTitle: "Perfiles Individuales",
-    btnTop: "+ Agregar Nuevo Perfil",
-    btnBottom: "⊕ Agregar Nuevo Perfil",
+    btnTop: " Agregar Nuevo Perfil",
+    btnBottom: " Agregar Nuevo Perfil",
     noun: "Perfil",
     thumbTag: "×1",
     placeholderTag: "PERFIL",
+    maxPlatforms: 0,
   },
   "Dúo": {
+    categoryLabel: "Dúo (Combo ×2)",
     headerTitle: "Administración de Combos ×2",
-    headerSub: "Selecciona un combo para editar precio, imagen, plataformas incluidas o visibilidad.",
+    headerSub: "Haz scroll en la lista izquierda y arma combos desde tus perfiles individuales con descuento en C$.",
     listTitle: "Combos ×2",
-    btnTop: "+ Agregar Nuevo Combo",
-    btnBottom: "⊕ Agregar Nuevo Combo ×2",
+    btnTop: " Agregar Nuevo Combo",
+    btnBottom: " Agregar Nuevo Combo ×2",
     noun: "Combo",
     thumbTag: "×2",
-    placeholderTag: "COMBO",
+    placeholderTag: "COMBO ×2",
+    maxPlatforms: 2,
   },
   "Trío": {
+    categoryLabel: "Trío (Combo ×3)",
     headerTitle: "Administración de Combos ×3",
-    headerSub: "Selecciona un combo trío para editar precio, imagen, plataformas incluidas o visibilidad.",
+    headerSub: "Combina hasta 3 perfiles individuales, aplica descuento en C$ y mira el resultado en vivo.",
     listTitle: "Combos ×3",
-    btnTop: "+ Agregar Nuevo Trío",
-    btnBottom: "⊕ Agregar Nuevo Combo ×3",
+    btnTop: " Agregar Nuevo Trío",
+    btnBottom: " Agregar Nuevo Combo ×3",
     noun: "Combo ×3",
     thumbTag: "×3",
-    placeholderTag: "TRÍO",
+    placeholderTag: "COMBO ×3",
+    maxPlatforms: 3,
   },
 };
 
@@ -39,6 +45,7 @@ const state = {
   productos: [],
   activeCategory: "Individual",
   editingId: null, // null = modo crear nuevo
+  draggedId: null, // Drag & Drop en PC
   plataformas: [],
   currentImagePath: null,
   pendingFile: null,
@@ -49,11 +56,7 @@ const state = {
 const el = {
   adminLayout: document.getElementById("admin-layout"),
   btnSidebarToggle: document.getElementById("btn-sidebar-toggle"),
-  btnSidebarClose: document.getElementById("btn-sidebar-close"),
   sidebarBtns: document.querySelectorAll(".sidebar-btn"),
-  countIndividual: document.getElementById("count-individual"),
-  countDuo: document.getElementById("count-duo"),
-  countTrio: document.getElementById("count-trio"),
   btnLogout: document.getElementById("btn-logout"),
 
   sectionTitle: document.getElementById("section-title"),
@@ -64,7 +67,6 @@ const el = {
   listStats: document.getElementById("list-stats"),
   productList: document.getElementById("product-list"),
   btnNewBottom: document.getElementById("btn-new-bottom"),
-  btnNewBottomTitle: document.getElementById("btn-new-bottom-title"),
 
   editorTitle: document.getElementById("editor-title"),
   editorPill: document.getElementById("editor-pill"),
@@ -72,15 +74,21 @@ const el = {
   form: document.getElementById("product-form"),
   labelNombre: document.getElementById("label-nombre"),
   fieldNombre: document.getElementById("field-nombre"),
+  fieldCategoriaDisplay: document.getElementById("field-categoria-display"),
   fieldCategoria: document.getElementById("field-categoria"),
-  fieldPrecio: document.getElementById("field-precio"),
-  precioDuracionSuffix: document.getElementById("precio-duracion-suffix"),
   fieldDuracion: document.getElementById("field-duracion"),
 
   platformsSection: document.getElementById("platforms-section"),
+  platformLimitBadge: document.getElementById("platform-limit-badge"),
   platformsList: document.getElementById("platforms-list"),
-  newPlatformInput: document.getElementById("new-platform-input"),
+  selectIndividualProfile: document.getElementById("select-individual-profile"),
   btnAddPlatform: document.getElementById("btn-add-platform"),
+  comboSubtotalDisplay: document.getElementById("combo-subtotal-display"),
+  fieldDescuento: document.getElementById("field-descuento"),
+
+  fieldPrecio: document.getElementById("field-precio"),
+  precioDuracionSuffix: document.getElementById("precio-duracion-suffix"),
+  savingsPill: document.getElementById("savings-pill"),
 
   editorThumb: document.getElementById("editor-thumb"),
   fieldImagen: document.getElementById("field-imagen"),
@@ -106,8 +114,33 @@ const el = {
 };
 
 // =========================================================
-// UTILIDADES (TOAST, ERRORES, FETCH AUTENTICADO)
+// UTILIDADES (SIDEBAR TOGGLE, TOAST, ERRORES, FETCH)
 // =========================================================
+function initSidebarToggle() {
+  if (!el.adminLayout || !el.btnSidebarToggle) return;
+  const toggleIcon = document.getElementById("sidebar-toggle-icon");
+
+  const applyCollapsed = (collapsed) => {
+    el.adminLayout.classList.toggle("sidebar-collapsed", collapsed);
+    if (toggleIcon) {
+      toggleIcon.className = collapsed
+        ? "bi bi-chevron-double-right"
+        : "bi bi-chevron-double-left";
+    }
+    el.btnSidebarToggle.title = collapsed ? "Expandir menú" : "Contraer menú";
+    localStorage.setItem("miperfilnica_sidebar_collapsed", collapsed ? "1" : "0");
+  };
+
+  const saved = localStorage.getItem("miperfilnica_sidebar_collapsed");
+  const initialCollapsed = saved === "1" || (saved === null && window.innerWidth <= 820);
+  applyCollapsed(initialCollapsed);
+
+  el.btnSidebarToggle.addEventListener("click", () => {
+    const isCollapsed = el.adminLayout.classList.contains("sidebar-collapsed");
+    applyCollapsed(!isCollapsed);
+  });
+}
+
 let toastTimer = null;
 function showToast(mensaje, tipo = "success") {
   el.toast.textContent = mensaje;
@@ -155,11 +188,66 @@ function clearPendingImage() {
 // =========================================================
 // 1. SIDEBAR Y LISTA DE PRODUCTOS (CARD 1)
 // =========================================================
-function updateSidebarCounts() {
-  const countBy = (cat) => state.productos.filter((p) => p.categoria === cat).length;
-  el.countIndividual.textContent = String(countBy("Individual"));
-  el.countDuo.textContent = String(countBy("Dúo"));
-  el.countTrio.textContent = String(countBy("Trío"));
+function getCategoryProducts() {
+  return state.productos
+    .filter((p) => p.categoria === state.activeCategory)
+    .sort((a, b) => (a.orden ?? a.id) - (b.orden ?? b.id) || a.id - b.id);
+}
+
+async function saveCategoryOrder(orderedItems) {
+  orderedItems.forEach((item, index) => {
+    item.orden = index + 1;
+  });
+  renderProductList();
+
+  try {
+    const res = await apiFetch("/api/productos/reordenar", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: orderedItems.map((p) => p.id) }),
+    });
+    if (!res.ok) throw new Error();
+    showToast("Orden actualizado en la tienda");
+  } catch (err) {
+    if (err.message !== "Sesión expirada") {
+      showToast("No se pudo guardar el nuevo orden", "error");
+      await fetchAllProducts();
+      renderProductList();
+    }
+  }
+}
+
+function handleDropReorder(draggedId, targetId, insertAfter) {
+  if (draggedId === targetId) return;
+  const items = getCategoryProducts();
+  const fromIdx = items.findIndex((p) => p.id === draggedId);
+  if (fromIdx < 0) return;
+
+  const [moved] = items.splice(fromIdx, 1);
+  let toIdx = items.findIndex((p) => p.id === targetId);
+  if (toIdx < 0) return;
+  if (insertAfter) toIdx += 1;
+
+  items.splice(toIdx, 0, moved);
+  saveCategoryOrder(items);
+}
+
+function getIndividualProfiles() {
+  return state.productos.filter((p) => p.categoria === "Individual");
+}
+
+function findIndividualPrice(nombre) {
+  const limpio = String(nombre || "").trim().toLowerCase();
+  const found = getIndividualProfiles().find((p) => p.nombre.trim().toLowerCase() === limpio);
+  return found ? Number(found.precio) : 0;
+}
+
+function getComboSubtotal() {
+  return state.plataformas.reduce((sum, name) => sum + findIndividualPrice(name), 0);
+}
+
+function getMaxPlatforms(cat = el.fieldCategoria.value) {
+  return (CATEGORY_META[cat] || CATEGORY_META.Individual).maxPlatforms;
 }
 
 function setActiveCategory(categoria, autoSelectFirst = true) {
@@ -173,7 +261,7 @@ function setActiveCategory(categoria, autoSelectFirst = true) {
   el.sectionTitle.textContent = meta.headerTitle;
   el.sectionSubtitle.textContent = meta.headerSub;
   el.btnNewTop.textContent = meta.btnTop;
-  el.btnNewBottomTitle.textContent = meta.btnBottom;
+  el.btnNewBottom.textContent = meta.btnBottom;
 
   renderProductList();
 
@@ -185,10 +273,6 @@ function setActiveCategory(categoria, autoSelectFirst = true) {
       startCreateMode();
     }
   }
-}
-
-function getCategoryProducts() {
-  return state.productos.filter((p) => p.categoria === state.activeCategory);
 }
 
 function renderProductList() {
@@ -211,13 +295,64 @@ function renderProductList() {
     return;
   }
 
+    const isDesktop = window.matchMedia("(min-width: 821px)").matches;
+
   items.forEach((producto, idx) => {
     const row = document.createElement("div");
     row.className = producto.id === state.editingId ? "product-row selected" : "product-row";
 
-    // Izquierda: miniatura + nombre + subtítulo
+    if (isDesktop) {
+      row.draggable = true;
+
+      row.addEventListener("dragstart", (e) => {
+        state.draggedId = producto.id;
+        row.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(producto.id));
+      });
+
+      row.addEventListener("dragend", () => {
+        state.draggedId = null;
+        row.classList.remove("dragging");
+        el.productList.querySelectorAll(".product-row").forEach((r) => {
+          r.classList.remove("drag-over-top", "drag-over-bottom");
+        });
+      });
+
+      row.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (state.draggedId === null || state.draggedId === producto.id) return;
+        const rect = row.getBoundingClientRect();
+        const isBottom = e.clientY > rect.top + rect.height / 2;
+        row.classList.toggle("drag-over-bottom", isBottom);
+        row.classList.toggle("drag-over-top", !isBottom);
+      });
+
+      row.addEventListener("dragleave", () => {
+        row.classList.remove("drag-over-top", "drag-over-bottom");
+      });
+
+      row.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const rect = row.getBoundingClientRect();
+        const isBottom = e.clientY > rect.top + rect.height / 2;
+        row.classList.remove("drag-over-top", "drag-over-bottom");
+        if (state.draggedId !== null) {
+          handleDropReorder(state.draggedId, producto.id, isBottom);
+        }
+      });
+    }
+
     const left = document.createElement("div");
     left.className = "row-left";
+
+    const dragHandle = document.createElement("span");
+    dragHandle.className = "drag-handle";
+    dragHandle.title = "Arrastra para cambiar posición";
+    const gripIcon = document.createElement("i");
+    gripIcon.className = "bi bi-grip-vertical";
+    gripIcon.setAttribute("aria-hidden", "true");
+    dragHandle.appendChild(gripIcon);
 
     const thumb = document.createElement("div");
     thumb.className = "row-thumb";
@@ -256,9 +391,8 @@ function renderProductList() {
     sub.textContent = subText;
 
     info.append(name, sub);
-    left.append(thumb, info);
+    left.append(dragHandle, thumb, info);
 
-    // Derecha: precio + switch activo + editar + eliminar
     const controls = document.createElement("div");
     controls.className = "row-controls";
 
@@ -266,7 +400,6 @@ function renderProductList() {
     price.className = "row-price";
     price.textContent = formatCordobas(producto.precio);
 
-    // Switch rápido Activo/Oculto
     const switchLabel = document.createElement("label");
     switchLabel.className = "switch";
     switchLabel.title = producto.activo ? "Activo (visible)" : "Oculto";
@@ -310,14 +443,152 @@ function renderProductList() {
 }
 
 // =========================================================
-// 2. EDITOR + PLATAFORMAS DINÁMICAS + VISTA PREVIA EN VIVO
+// 2. CONSTRUCTOR DE COMBOS + EDITOR + VISTA PREVIA EN VIVO
 // =========================================================
+function populateIndividualSelect() {
+  const individuals = getIndividualProfiles();
+  const maxPlat = getMaxPlatforms();
+  const atLimit = maxPlat > 0 && state.plataformas.length >= maxPlat;
+
+  el.selectIndividualProfile.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  if (individuals.length === 0) {
+    placeholder.textContent = "Primero crea perfiles individuales...";
+  } else if (atLimit) {
+    placeholder.textContent = `Límite alcanzado (${maxPlat}/${maxPlat} plataformas)`;
+  } else {
+    placeholder.textContent = "Selecciona un perfil individual...";
+  }
+  el.selectIndividualProfile.appendChild(placeholder);
+
+  individuals.forEach((ind) => {
+    const alreadyAdded = state.plataformas.some(
+      (p) => p.trim().toLowerCase() === ind.nombre.trim().toLowerCase()
+    );
+    const opt = document.createElement("option");
+    opt.value = ind.nombre;
+    opt.textContent = `${ind.nombre} — ${formatCordobas(ind.precio)}${alreadyAdded ? " (ya agregada)" : ""}`;
+    opt.disabled = alreadyAdded;
+    el.selectIndividualProfile.appendChild(opt);
+  });
+
+  el.selectIndividualProfile.disabled = atLimit || individuals.length === 0;
+  el.btnAddPlatform.disabled = atLimit || individuals.length === 0;
+}
+
+function updateSavingsPill() {
+  const cat = el.fieldCategoria.value;
+  const subtotal = getComboSubtotal();
+  const precioFinal = Number(el.fieldPrecio.value) || 0;
+  const ahorro = Math.round((subtotal - precioFinal) * 100) / 100;
+
+  if ((cat === "Dúo" || cat === "Trío") && subtotal > 0 && ahorro > 0) {
+    el.savingsPill.textContent = `Ahorro ${formatCordobas(ahorro)}`;
+    el.savingsPill.classList.remove("hidden");
+  } else {
+    el.savingsPill.classList.add("hidden");
+  }
+}
+
+function recalculateComboPrice() {
+  const cat = el.fieldCategoria.value;
+  if (cat !== "Dúo" && cat !== "Trío") return;
+
+  const subtotal = getComboSubtotal();
+  const descuento = Math.max(0, Number(el.fieldDescuento.value) || 0);
+
+  if (subtotal > 0) {
+    const finalPrice = Math.max(1, Math.round((subtotal - descuento) * 100) / 100);
+    el.fieldPrecio.value = String(finalPrice);
+  }
+  updateSavingsPill();
+}
+
+function renderEditablePlatforms() {
+  const maxPlat = getMaxPlatforms();
+  el.platformLimitBadge.textContent = `${state.plataformas.length} / ${maxPlat} seleccionadas`;
+  el.platformsList.replaceChildren();
+
+  if (state.plataformas.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "platforms-empty";
+    empty.textContent = `Selecciona hasta ${maxPlat} perfiles individuales para armar este combo.`;
+    el.platformsList.appendChild(empty);
+  } else {
+    state.plataformas.forEach((plat, idx) => {
+      const indPrice = findIndividualPrice(plat);
+
+      const chip = document.createElement("div");
+      chip.className = "platform-chip";
+
+      const left = document.createElement("div");
+      left.className = "platform-chip-left";
+
+      const check = document.createElement("span");
+      check.className = "platform-chip-check";
+      check.textContent = "✓";
+
+      const label = document.createElement("span");
+      label.className = "platform-chip-name";
+      label.textContent = plat;
+
+      left.append(check, label);
+
+      const right = document.createElement("div");
+      right.className = "platform-chip-right";
+
+      const priceBadge = document.createElement("span");
+      priceBadge.className = "platform-price-badge";
+      priceBadge.textContent = indPrice > 0 ? formatCordobas(indPrice) : "Manual";
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "platform-remove";
+      removeBtn.setAttribute("aria-label", `Quitar ${plat}`);
+      removeBtn.textContent = "✕";
+      removeBtn.addEventListener("click", () => {
+        state.plataformas.splice(idx, 1);
+        renderEditablePlatforms();
+        recalculateComboPrice();
+        updateLivePreview();
+      });
+
+      right.append(priceBadge, removeBtn);
+      chip.append(left, right);
+      el.platformsList.appendChild(chip);
+    });
+  }
+
+  el.comboSubtotalDisplay.textContent = formatCordobas(getComboSubtotal());
+  populateIndividualSelect();
+  updateSavingsPill();
+}
+
+function addPlatformFromSelect() {
+  const valor = el.selectIndividualProfile.value.trim();
+  const maxPlat = getMaxPlatforms();
+  if (!valor) return;
+
+  const yaExiste = state.plataformas.some(
+    (p) => p.trim().toLowerCase() === valor.toLowerCase()
+  );
+  if (yaExiste || state.plataformas.length >= maxPlat) return;
+
+  state.plataformas.push(valor);
+  renderEditablePlatforms();
+  recalculateComboPrice();
+  updateLivePreview();
+}
+
 function updateCategoryFormUI() {
   const cat = el.fieldCategoria.value;
   const meta = CATEGORY_META[cat] || CATEGORY_META.Individual;
   const esCombo = cat === "Dúo" || cat === "Trío";
 
   el.labelNombre.textContent = `Nombre del ${meta.noun} *`;
+  el.fieldCategoriaDisplay.value = meta.categoryLabel;
   el.platformsSection.classList.toggle("hidden", !esCombo);
 
   if (state.editingId === null) {
@@ -325,53 +596,12 @@ function updateCategoryFormUI() {
   } else {
     el.editorTitle.textContent = `✏️ Editar ${meta.noun}`;
   }
-}
 
-function renderEditablePlatforms() {
-  el.platformsList.replaceChildren();
-
-  state.plataformas.forEach((plat, idx) => {
-    const chip = document.createElement("div");
-    chip.className = "platform-chip";
-
-    const left = document.createElement("div");
-    left.className = "platform-chip-left";
-
-    const check = document.createElement("span");
-    check.className = "platform-chip-check";
-    check.textContent = "✓";
-
-    const label = document.createElement("span");
-    label.textContent = plat;
-
-    left.append(check, label);
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "platform-remove";
-    removeBtn.setAttribute("aria-label", `Quitar ${plat}`);
-    removeBtn.textContent = "✕";
-    removeBtn.addEventListener("click", () => {
-      state.plataformas.splice(idx, 1);
-      renderEditablePlatforms();
-      updateLivePreview();
-    });
-
-    chip.append(left, removeBtn);
-    el.platformsList.appendChild(chip);
-  });
-}
-
-function addPlatformFromInput() {
-  const valor = el.newPlatformInput.value.trim();
-  if (!valor) return;
-  if (!state.plataformas.includes(valor)) {
-    state.plataformas.push(valor);
+  if (esCombo) {
     renderEditablePlatforms();
-    updateLivePreview();
+  } else {
+    el.savingsPill.classList.add("hidden");
   }
-  el.newPlatformInput.value = "";
-  el.newPlatformInput.focus();
 }
 
 function renderEditorThumb() {
@@ -409,7 +639,6 @@ function updateLivePreview() {
   el.previewCard.classList.toggle("preview-featured", esMasVendido);
   el.previewFeaturedHeader.classList.toggle("hidden", !esMasVendido);
 
-  // Imagen o Placeholder en Vista Previa
   const imgSrc = state.pendingObjectUrl || buildImageUrl(state.currentImagePath);
   if (imgSrc) {
     el.previewImg.src = imgSrc;
@@ -424,7 +653,6 @@ function updateLivePreview() {
         : meta.placeholderTag;
   }
 
-  // Lista ✓ en Vista Previa solo para Dúo y Trío
   el.previewPlatforms.replaceChildren();
   if (esCombo && state.plataformas.length > 0) {
     state.plataformas.forEach((plat) => {
@@ -442,6 +670,7 @@ function updateLivePreview() {
     el.previewPlatforms.classList.add("hidden");
   }
 
+  updateSavingsPill();
   renderEditorThumb();
 }
 
@@ -462,11 +691,18 @@ function loadProductIntoEditor(producto) {
   el.fieldActivo.checked = Boolean(producto.activo);
   el.fieldMasVendido.checked = Boolean(producto.es_mas_vendido);
 
+  // Respeta el precio guardado; calcula el descuento implícito solo para mostrarlo
+  const subtotal = getComboSubtotal();
+  const precioGuardado = Number(producto.precio) || 0;
+  const descImplicito = subtotal > precioGuardado
+    ? Math.round((subtotal - precioGuardado) * 100) / 100
+    : 0;
+  el.fieldDescuento.value = String(descImplicito);
+
   el.editorPill.textContent = `Editando: ${producto.nombre}`;
-  el.btnSave.textContent = "💾 Guardar Cambios";
+  el.btnSave.textContent = " Guardar Cambios";
 
   updateCategoryFormUI();
-  renderEditablePlatforms();
   updateLivePreview();
   renderProductList();
 }
@@ -482,15 +718,15 @@ function startCreateMode() {
   el.fieldNombre.value = "";
   el.fieldCategoria.value = state.activeCategory;
   el.fieldPrecio.value = "";
+  el.fieldDescuento.value = "0";
   el.fieldDuracion.value = "30 días";
   el.fieldActivo.checked = true;
   el.fieldMasVendido.checked = false;
 
   el.editorPill.textContent = "Nuevo registro";
-  el.btnSave.textContent = "💾 Crear Producto";
+  el.btnSave.textContent = " Crear Producto";
 
   updateCategoryFormUI();
-  renderEditablePlatforms();
   updateLivePreview();
   renderProductList();
   el.fieldNombre.focus();
@@ -505,7 +741,6 @@ async function fetchAllProducts() {
     throw new Error("No se pudieron cargar los productos");
   }
   state.productos = await res.json();
-  updateSidebarCounts();
 }
 
 async function toggleProductoActivo(producto, checkbox) {
@@ -548,13 +783,15 @@ async function deleteProducto(producto) {
     if (!res.ok) throw new Error();
 
     state.productos = state.productos.filter((p) => p.id !== producto.id);
-    updateSidebarCounts();
 
     if (state.editingId === producto.id) {
       state.editingId = null;
       setActiveCategory(state.activeCategory, true);
     } else {
       renderProductList();
+      if (el.fieldCategoria.value !== "Individual") {
+        populateIndividualSelect();
+      }
     }
 
     showToast("Producto eliminado correctamente");
@@ -577,6 +814,10 @@ async function handleFormSubmit(e) {
 
   if (nombre.length < 2) {
     showEditorError("El nombre debe tener al menos 2 caracteres.");
+    return;
+  }
+  if (esCombo && state.plataformas.length === 0) {
+    showEditorError("Selecciona al menos una plataforma individual para este combo.");
     return;
   }
   if (!precio || precio <= 0) {
@@ -617,7 +858,6 @@ async function handleFormSubmit(e) {
 
     let productoFinal = data;
 
-    // Si el usuario seleccionó una nueva imagen, la subimos enseguida
     if (state.pendingFile) {
       const formData = new FormData();
       formData.append("archivo", state.pendingFile);
@@ -655,25 +895,6 @@ async function handleFormSubmit(e) {
 // 4. EVENTOS E INICIALIZACIÓN
 // =========================================================
 function bindEvents() {
-  const setSidebarCollapsed = (collapsed) => {
-    el.adminLayout.classList.toggle("sidebar-collapsed", collapsed);
-    localStorage.setItem("miperfilnica_sidebar_collapsed", collapsed ? "1" : "0");
-  };
-
-  // En móvil inicia oculto; en escritorio recuerda tu última preferencia
-  const savedCollapsed = localStorage.getItem("miperfilnica_sidebar_collapsed");
-  if (savedCollapsed === "1" || (savedCollapsed === null && window.innerWidth <= 820)) {
-    el.adminLayout.classList.add("sidebar-collapsed");
-  }
-
-  el.btnSidebarToggle?.addEventListener("click", () => {
-    const isCollapsed = el.adminLayout.classList.contains("sidebar-collapsed");
-    setSidebarCollapsed(!isCollapsed);
-  });
-
-  el.btnSidebarClose?.addEventListener("click", () => {
-    setSidebarCollapsed(true);
-  });
   el.sidebarBtns.forEach((btn) => {
     btn.addEventListener("click", () => setActiveCategory(btn.dataset.category, true));
   });
@@ -694,28 +915,24 @@ function bindEvents() {
 
   el.form.addEventListener("submit", handleFormSubmit);
 
-  // Actualización en vivo de la Vista Previa
   [el.fieldNombre, el.fieldPrecio, el.fieldDuracion].forEach((input) => {
     input.addEventListener("input", updateLivePreview);
   });
+
   [el.fieldActivo, el.fieldMasVendido].forEach((chk) => {
     chk.addEventListener("change", updateLivePreview);
   });
-  el.fieldCategoria.addEventListener("change", () => {
-    updateCategoryFormUI();
+
+  // Descuento en C$ → recalcula automáticamente el precio del combo
+  el.fieldDescuento.addEventListener("input", () => {
+    recalculateComboPrice();
     updateLivePreview();
   });
 
-  // Plataformas dinámicas
-  el.btnAddPlatform.addEventListener("click", addPlatformFromInput);
-  el.newPlatformInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addPlatformFromInput();
-    }
-  });
+  // Selector de Perfiles Individuales para Combos ×2 y ×3
+  el.btnAddPlatform.addEventListener("click", addPlatformFromSelect);
 
-  // Selector de imagen con validación rápida en cliente (2 MB, JPG/PNG/WEBP)
+  // Selector de imagen con validación cliente (2 MB, JPG/PNG/WEBP)
   el.btnPickImage.addEventListener("click", () => el.fieldImagen.click());
   el.fieldImagen.addEventListener("change", () => {
     const file = el.fieldImagen.files[0];
@@ -755,8 +972,10 @@ function bindEvents() {
 }
 
 async function init() {
+  // Vinculamos el botón del sidebar de inmediato para que nunca falle
+  initSidebarToggle();
+
   try {
-    // 1. Verificar sesión JWT antes de cargar el panel
     await apiFetch("/api/auth/me");
     bindEvents();
     await fetchAllProducts();

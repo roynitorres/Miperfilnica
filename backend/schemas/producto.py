@@ -55,8 +55,22 @@ class ProductoResponse(BaseModel):
     plataformas_incluidas: list[str] | None = None
     es_mas_vendido: bool
     activo: bool
+    orden: int = 0
     creado_en: datetime
     actualizado_en: datetime
 
     # Permite que Pydantic lea directamente los atributos de un objeto SQLAlchemy
     model_config = ConfigDict(from_attributes=True)
+
+
+class ProductoReordenar(BaseModel):
+    ids: list[int] = Field(min_length=1)
+
+    @field_validator("ids")
+    @classmethod
+    def validar_ids_unicos(cls, value: list[int]) -> list[int]:
+        if any(item <= 0 for item in value):
+            raise ValueError("Todos los IDs deben ser positivos")
+        if len(set(value)) != len(value):
+            raise ValueError("No se permiten IDs duplicados")
+        return value
