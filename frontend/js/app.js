@@ -18,19 +18,40 @@ function initWhatsAppButtons() {
 
 function initMobileMenu() {
   const toggle = document.getElementById("menu-toggle");
-  const navMenu = document.getElementById("nav-menu");
-  if (!toggle || !navMenu) return;
+  const drawer = document.getElementById("mobile-drawer");
+  const overlay = document.getElementById("drawer-overlay");
+  const closeBtn = document.getElementById("drawer-close");
+  if (!toggle || !drawer || !overlay) return;
+
+  const setOpen = (open) => {
+    drawer.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+    document.body.classList.toggle("no-scroll", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+    overlay.setAttribute("aria-hidden", String(!open));
+  };
 
   toggle.addEventListener("click", () => {
-    const isOpen = navMenu.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(isOpen));
+    const isOpen = drawer.classList.contains("open");
+    setOpen(!isOpen);
   });
 
-  navMenu.querySelectorAll("a").forEach((link) => {
+  closeBtn?.addEventListener("click", () => setOpen(false));
+  overlay.addEventListener("click", () => setOpen(false));
+
+  drawer.querySelectorAll(".drawer-link").forEach((link) => {
     link.addEventListener("click", () => {
-      navMenu.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
+      drawer.querySelectorAll(".drawer-link").forEach((l) => l.classList.remove("active"));
+      link.classList.add("active");
+      setOpen(false);
     });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && drawer.classList.contains("open")) {
+      setOpen(false);
+    }
   });
 }
 
@@ -157,9 +178,15 @@ function createProductCard(producto) {
   }
 
   // Botón Comprar ahora (WhatsApp con mensaje prellenado)
+    // Botón Comprar ahora (WhatsApp con mensaje prellenado)
   const precioTexto = formatCordobas(producto.precio);
-  const mensajeWa = `Hola, quiero comprar "${producto.nombre}" (${precioTexto} / ${producto.duracion}) en ${CONFIG.BRAND_NAME}.`;
+  let mensajeWa = `Hola, quiero comprar *"${producto.nombre}"* (${precioTexto} / ${producto.duracion}) en ${CONFIG.BRAND_NAME}.`;
 
+  if (esCombo && Array.isArray(producto.plataformas_incluidas) && producto.plataformas_incluidas.length > 0) {
+    const listaPlataformas = producto.plataformas_incluidas.map((p) => `• ${p}`).join("\n");
+    mensajeWa += `\n\nIncluye:\n${listaPlataformas}`;
+  }
+  
   const buyBtn = document.createElement("a");
   buyBtn.className = "btn btn-wa card-btn";
   buyBtn.href = buildWhatsAppUrl(mensajeWa);
@@ -176,47 +203,122 @@ function createProductCard(producto) {
 }
 
 // =========================================================
-// 3. CARRUSELES (FLECHAS FLOTANTES)
+// 3. CARRUSELES (FLECHAS EN PC + PEEK EN MÓVIL + DOTS PÍLDORA)
 // =========================================================
 function setupCarousel(trackId, totalItems) {
   const track = document.getElementById(trackId);
   const wrapper = document.querySelector(`.carousel-wrapper[data-target="${trackId}"]`);
   if (!track || !wrapper) return;
 
+  if (track._cleanupCarousel) {
+    track._cleanupCarousel();
+  }
+
   const prevBtn = wrapper.querySelector(".prev");
   const nextBtn = wrapper.querySelector(".next");
+
+  let dotsContainer = wrapper.nextElementSibling;
+  if (!dotsContainer || !dotsContainer.classList.contains("carousel-dots")) {
+    dotsContainer = document.createElement("div");
+    dotsContainer.className = "carousel-dots";
+    dotsContainer.setAttribute("role", "tablist");
+    dotsContainer.setAttribute("aria-label", "Indicadores del carrusel");
+    wrapper.after(dotsContainer);
+  }
+  dotsContainer.replaceChildren();
 
   if (totalItems <= 1) {
     if (prevBtn) prevBtn.style.display = "none";
     if (nextBtn) nextBtn.style.display = "none";
+    dotsContainer.style.display = "none";
     return;
   }
 
   if (prevBtn) prevBtn.style.display = "";
   if (nextBtn) nextBtn.style.display = "";
 
+  const getGap = () => (window.innerWidth <= 768 ? 14 : 20);
+
   const getStep = () => {
     const firstCard = track.querySelector(".product-card");
-    return firstCard ? firstCard.offsetWidth + 20 : 310;
+    return firstCard ? firstCard.offsetWidth + getGap() : 300;
   };
 
-  const updateArrows = () => {
-    const maxScroll = track.scrollWidth - track.clientWidth;
+  let currentDotCount = 0;
+
+  const getLayoutMetrics = () => {
+    const isMobile = window.innerWidth <= 768;
+    const step = getStep();
+    const visibleCount = isMobile ? 1 : Math.max(1, Math.round(track.clientWidth / step));
+    const totalPages = isMobile ? totalItems : Math.max(1, Math.ceil(totalItems / visibleCount));
+    return { isMobile, step, visibleCount, totalPages };
+  };
+
+  const buildDots = () => {
+    const { isMobile, step, visibleCount, totalPages } = getLayoutMetrics();
+    if (totalPages === currentDotCount) return;
+
+    currentDotCount = totalPages;
+    dotsContainer.replaceChildren();
+
+    if (totalPages <= 1) {
+      dotsContainer.style.display = "none";
+      return;
+    }
+
+    dotsContainer.style.display = "flex";
+
+    for (let i = 0; i < totalPages; i += 1) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = i === 0 ? "carousel-dot active" : "carousel-dot";
+      dot.setAttribute("aria-label", `Ir a la sección ${i + 1}`);
+      dot.addEventListener("click", () => {
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        const targetLeft = isMobile
+          ? i * step
+          : Math.min(maxScroll, i * visibleCount * step);
+        track.scrollTo({ left: targetLeft, behavior: "smooth" });
+      });
+      dotsContainer.appendChild(dot);
+    }
+  };
+
+  const updateControls = () => {
+    buildDots();
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     if (prevBtn) prevBtn.disabled = track.scrollLeft <= 2;
     if (nextBtn) nextBtn.disabled = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+
+    const dots = dotsContainer.querySelectorAll(".carousel-dot");
+    if (dots.length <= 1) return;
+
+    const ratio = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
+    const activeIndex = Math.min(dots.length - 1, Math.round(ratio * (dots.length - 1)));
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle("active", idx === activeIndex);
+    });
   };
 
   prevBtn.onclick = () => {
-    track.scrollBy({ left: -getStep(), behavior: "smooth" });
+    const { step, visibleCount } = getLayoutMetrics();
+    track.scrollBy({ left: -(step * visibleCount), behavior: "smooth" });
   };
 
   nextBtn.onclick = () => {
-    track.scrollBy({ left: getStep(), behavior: "smooth" });
+    const { step, visibleCount } = getLayoutMetrics();
+    track.scrollBy({ left: step * visibleCount, behavior: "smooth" });
   };
 
-  track.addEventListener("scroll", updateArrows);
-  window.addEventListener("resize", updateArrows);
-  requestAnimationFrame(updateArrows);
+  track.addEventListener("scroll", updateControls, { passive: true });
+  window.addEventListener("resize", updateControls);
+  track._cleanupCarousel = () => {
+    track.removeEventListener("scroll", updateControls);
+    window.removeEventListener("resize", updateControls);
+  };
+
+  requestAnimationFrame(updateControls);
 }
 
 // =========================================================
