@@ -8,11 +8,31 @@ import {
 // =========================================================
 // 1. BOTONES GLOBALES DE WHATSAPP Y MENÚ MÓVIL
 // =========================================================
+function trackEvent(eventName, params = {}) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", eventName, params);
+  }
+}
+
 function initWhatsAppButtons() {
   const buttons = document.querySelectorAll("[data-whatsapp]");
   buttons.forEach((btn) => {
     const mensaje = btn.getAttribute("data-whatsapp") || "Hola, quiero información de MiperfilNica.";
     btn.setAttribute("href", buildWhatsAppUrl(mensaje));
+    btn.addEventListener("click", () => {
+      const ubicacion = btn.classList.contains("whatsapp-float")
+        ? "boton_flotante"
+        : btn.closest(".mobile-drawer")
+          ? "menu_movil"
+          : btn.closest(".navbar")
+            ? "navbar"
+            : btn.closest(".hero")
+              ? "hero"
+              : btn.closest(".promo-banner")
+                ? "banner_combo"
+                : "cta_final";
+      trackEvent("clic_whatsapp_general", { ubicacion });
+    });
   });
 }
 
@@ -178,7 +198,7 @@ function createProductCard(producto) {
   }
 
   // Botón Comprar ahora (WhatsApp con mensaje prellenado)
-    // Botón Comprar ahora (WhatsApp con mensaje prellenado)
+  // Botón Comprar ahora (WhatsApp con mensaje prellenado)
   const precioTexto = formatCordobas(producto.precio);
   let mensajeWa = `Hola, quiero comprar *"${producto.nombre}"* (${precioTexto} / ${producto.duracion}) en ${CONFIG.BRAND_NAME}.`;
 
@@ -186,13 +206,21 @@ function createProductCard(producto) {
     const listaPlataformas = producto.plataformas_incluidas.map((p) => `• ${p}`).join("\n");
     mensajeWa += `\n\nIncluye:\n${listaPlataformas}`;
   }
-  
+
   const buyBtn = document.createElement("a");
   buyBtn.className = "btn btn-wa card-btn";
   buyBtn.href = buildWhatsAppUrl(mensajeWa);
   buyBtn.target = "_blank";
   buyBtn.rel = "noopener noreferrer";
   buyBtn.textContent = "Comprar ahora";
+  buyBtn.addEventListener("click", () => {
+    trackEvent("comprar_producto", {
+      producto_nombre: producto.nombre,
+      producto_categoria: producto.categoria,
+      value: Number(producto.precio) || 0,
+      currency: "NIO",
+    });
+  });
   bottom.appendChild(buyBtn);
 
   content.appendChild(bottom);
