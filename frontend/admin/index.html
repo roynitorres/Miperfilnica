@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="../css/admin.css?v=4" />
+  <link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+  <link rel="stylesheet" href="../css/admin.css?v=6" />
 </head>
 
 <body>
@@ -49,6 +50,11 @@
               <span class="sidebar-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
               <span class="sidebar-text">Combos ×3</span>
             </button>
+
+            <button type="button" class="sidebar-btn" data-category="Configuracion" title="Configuración">
+              <span class="sidebar-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
+              <span class="sidebar-text">Configuración</span>
+            </button>
           </nav>
         </div>
 
@@ -78,7 +84,7 @@
         </button>
       </header>
 
-      <div class="admin-grid">
+      <div id="catalog-view" class="admin-grid">
         <!-- CARD 1: LISTA SCROLLEABLE -->
         <section class="panel-card panel-card-list">
           <div class="list-header">
@@ -260,11 +266,317 @@
           </form>
         </section>
       </div>
+      <!-- VISTA CONFIGURACIÓN DE LA PÁGINA (Admin Configuración v2 + PC/Móvil) -->
+      <div class="config-grid hidden" id="config-view">
+        <!-- CARD 1: FORMULARIO SCROLLEABLE -->
+        <section class="panel-card panel-card-config">
+          <div class="alert-box hidden" id="config-error" role="alert"></div>
+
+          <div class="config-scroll-body">
+            <!-- 1. CONTACTO -->
+            <div class="cfg-block cfg-block-accent">
+              <div class="cfg-block-header">
+                <h3><i class="bi bi-telephone" aria-hidden="true"></i> Contacto, WhatsApp y Correo</h3>
+                <span class="cfg-badge-soft">Actualiza todos los botones</span>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="cfg-whatsapp">WhatsApp de ventas (solo números)</label>
+                  <input type="text" id="cfg-whatsapp" placeholder="50576145799" />
+                </div>
+                <div class="form-group">
+                  <label for="cfg-telefono">Teléfono visible en Footer</label>
+                  <input type="text" id="cfg-telefono" placeholder="+505 7614-5799" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-correo">Correo electrónico (Footer)</label>
+                <input type="text" id="cfg-correo" placeholder="contacto@miperfilnica.com" />
+              </div>
+            </div>
+
+            <!-- 2. HERO SECTION -->
+            <div class="cfg-block">
+              <div class="cfg-block-header">
+                <h3><i class="bi bi-image" aria-hidden="true"></i> Hero Section (Portada principal)</h3>
+                <span class="cfg-hint-inline">Conversión automática a WebP • Máx. 2 MB</span>
+              </div>
+
+              <div class="cfg-slots-grid">
+                <div class="cfg-slot-box">
+                  <div class="cfg-slot-top">
+                    <div class="cfg-thumb" id="cfg-thumb-hero_pc">PC</div>
+                    <div class="cfg-slot-meta">
+                      <strong><i class="bi bi-display" aria-hidden="true"></i> Escritorio (PC)</strong>
+                      <span class="cfg-dim-pill">1440 × 520 px</span>
+                      <small>Sujeto a la derecha</small>
+                    </div>
+                  </div>
+                  <div class="cfg-slot-actions">
+                    <input type="file" class="hidden cfg-file-input" data-slot="hero_pc"
+                      accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" class="btn-upload-sm cfg-btn-upload" data-slot="hero_pc">
+                      <i class="bi bi-upload" aria-hidden="true"></i> Subir PC
+                    </button>
+                    <button type="button" class="btn-reset-sm cfg-btn-reset hidden" data-slot="hero_pc"
+                      title="Volver a imagen oficial">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cfg-slot-box">
+                  <div class="cfg-slot-top">
+                    <div class="cfg-thumb cfg-thumb-mobile" id="cfg-thumb-hero_movil">Móvil</div>
+                    <div class="cfg-slot-meta">
+                      <strong><i class="bi bi-phone" aria-hidden="true"></i> Teléfono (Móvil)</strong>
+                      <span class="cfg-dim-pill">750 × 800 px</span>
+                      <small>Sujeto centrado arriba</small>
+                    </div>
+                  </div>
+                  <div class="cfg-slot-actions">
+                    <input type="file" class="hidden cfg-file-input" data-slot="hero_movil"
+                      accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" class="btn-upload-sm cfg-btn-upload" data-slot="hero_movil">
+                      <i class="bi bi-upload" aria-hidden="true"></i> Subir Móvil
+                    </button>
+                    <button type="button" class="btn-reset-sm cfg-btn-reset hidden" data-slot="hero_movil"
+                      title="Volver a imagen oficial">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-hero-titulo">Título principal</label>
+                <input type="text" id="cfg-hero-titulo" />
+              </div>
+              <div class="form-group">
+                <label for="cfg-hero-subtitulo">Subtítulo</label>
+                <input type="text" id="cfg-hero-subtitulo" />
+              </div>
+            </div>
+
+            <!-- 3. BANNER COMBOS x2 -->
+            <div class="cfg-block">
+              <div class="cfg-block-header">
+                <h3><i class="bi bi-people" aria-hidden="true"></i> Banner Combos ×2</h3>
+                <span class="cfg-hint-inline">Conversión automática a WebP • Máx. 2 MB</span>
+              </div>
+
+              <div class="cfg-slots-grid">
+                <div class="cfg-slot-box">
+                  <div class="cfg-slot-top">
+                    <div class="cfg-thumb" id="cfg-thumb-duo_pc">×2</div>
+                    <div class="cfg-slot-meta">
+                      <strong><i class="bi bi-display" aria-hidden="true"></i> Escritorio (PC)</strong>
+                      <span class="cfg-dim-pill">1280 × 400 px</span>
+                      <small>Sujeto a la derecha</small>
+                    </div>
+                  </div>
+                  <div class="cfg-slot-actions">
+                    <input type="file" class="hidden cfg-file-input" data-slot="duo_pc"
+                      accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" class="btn-upload-sm cfg-btn-upload" data-slot="duo_pc">
+                      <i class="bi bi-upload" aria-hidden="true"></i> Subir PC
+                    </button>
+                    <button type="button" class="btn-reset-sm cfg-btn-reset hidden" data-slot="duo_pc"
+                      title="Volver a imagen oficial">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cfg-slot-box">
+                  <div class="cfg-slot-top">
+                    <div class="cfg-thumb cfg-thumb-mobile" id="cfg-thumb-duo_movil">×2</div>
+                    <div class="cfg-slot-meta">
+                      <strong><i class="bi bi-phone" aria-hidden="true"></i> Teléfono (Móvil)</strong>
+                      <span class="cfg-dim-pill">750 × 600 px</span>
+                      <small>Sujeto centrado arriba</small>
+                    </div>
+                  </div>
+                  <div class="cfg-slot-actions">
+                    <input type="file" class="hidden cfg-file-input" data-slot="duo_movil"
+                      accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" class="btn-upload-sm cfg-btn-upload" data-slot="duo_movil">
+                      <i class="bi bi-upload" aria-hidden="true"></i> Subir Móvil
+                    </button>
+                    <button type="button" class="btn-reset-sm cfg-btn-reset hidden" data-slot="duo_movil"
+                      title="Volver a imagen oficial">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-duo-titulo">Título principal</label>
+                <input type="text" id="cfg-duo-titulo" />
+              </div>
+              <div class="form-group">
+                <label for="cfg-duo-subtitulo">Subtítulo</label>
+                <input type="text" id="cfg-duo-subtitulo" />
+              </div>
+            </div>
+
+            <!-- 4. BANNER COMBOS x3 -->
+            <div class="cfg-block">
+              <div class="cfg-block-header">
+                <h3><i class="bi bi-stars" aria-hidden="true"></i> Banner Combos ×3</h3>
+                <span class="cfg-hint-inline">Conversión automática a WebP • Máx. 2 MB</span>
+              </div>
+
+              <div class="cfg-slots-grid">
+                <div class="cfg-slot-box">
+                  <div class="cfg-slot-top">
+                    <div class="cfg-thumb" id="cfg-thumb-trio_pc">×3</div>
+                    <div class="cfg-slot-meta">
+                      <strong><i class="bi bi-display" aria-hidden="true"></i> Escritorio (PC)</strong>
+                      <span class="cfg-dim-pill">1280 × 380 px</span>
+                      <small>Sujeto a la derecha</small>
+                    </div>
+                  </div>
+                  <div class="cfg-slot-actions">
+                    <input type="file" class="hidden cfg-file-input" data-slot="trio_pc"
+                      accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" class="btn-upload-sm cfg-btn-upload" data-slot="trio_pc">
+                      <i class="bi bi-upload" aria-hidden="true"></i> Subir PC
+                    </button>
+                    <button type="button" class="btn-reset-sm cfg-btn-reset hidden" data-slot="trio_pc"
+                      title="Volver a imagen oficial">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cfg-slot-box">
+                  <div class="cfg-slot-top">
+                    <div class="cfg-thumb cfg-thumb-mobile" id="cfg-thumb-trio_movil">×3</div>
+                    <div class="cfg-slot-meta">
+                      <strong><i class="bi bi-phone" aria-hidden="true"></i> Teléfono (Móvil)</strong>
+                      <span class="cfg-dim-pill">750 × 600 px</span>
+                      <small>Sujeto centrado arriba</small>
+                    </div>
+                  </div>
+                  <div class="cfg-slot-actions">
+                    <input type="file" class="hidden cfg-file-input" data-slot="trio_movil"
+                      accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" class="btn-upload-sm cfg-btn-upload" data-slot="trio_movil">
+                      <i class="bi bi-upload" aria-hidden="true"></i> Subir Móvil
+                    </button>
+                    <button type="button" class="btn-reset-sm cfg-btn-reset hidden" data-slot="trio_movil"
+                      title="Volver a imagen oficial">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-trio-titulo">Título principal</label>
+                <input type="text" id="cfg-trio-titulo" />
+              </div>
+              <div class="form-group">
+                <label for="cfg-trio-subtitulo">Subtítulo</label>
+                <input type="text" id="cfg-trio-subtitulo" />
+              </div>
+            </div>
+
+            <!-- 5. EFECTO OPCIONAL EN HERO -->
+            <div class="cfg-effect-row">
+              <span><i class="bi bi-magic" aria-hidden="true"></i> Efecto sutil en Hero (opcional)</span>
+              <div class="cfg-effect-pills" id="cfg-effect-pills">
+                <button type="button" class="effect-pill active" data-effect="ninguno">Ninguno</button>
+                <button type="button" class="effect-pill" data-effect="nieve">❄️ Nieve</button>
+                <button type="button" class="effect-pill" data-effect="destellos">✨ Destellos</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 2: VISTA PREVIA EN VIVO + PIE FIJO -->
+        <section class="panel-card panel-card-config-preview">
+          <div class="editor-header">
+            <h2><i class="bi bi-eye" aria-hidden="true"></i> Vista Previa en Vivo</h2>
+            <div class="preview-mode-switch" id="cfg-preview-mode">
+              <button type="button" class="preview-mode-btn active" data-mode="pc">
+                <i class="bi bi-display" aria-hidden="true"></i> PC
+              </button>
+              <button type="button" class="preview-mode-btn" data-mode="movil">
+                <i class="bi bi-phone" aria-hidden="true"></i> Móvil
+              </button>
+            </div>
+          </div>
+
+          <div class="cfg-preview-scroll">
+            <div class="mini-browser" id="cfg-mini-browser">
+              <div class="mini-browser-bar">
+                <span class="mini-dots">● ● ●</span>
+                <span class="mini-url">https://miperfilnica.com</span>
+                <span class="mini-device-tag" id="cfg-preview-device-tag">PC</span>
+              </div>
+
+              <div class="mini-navbar">
+                <span class="mini-logo"><strong>Miperfil</strong><span>Nica</span></span>
+                <span class="mini-wa-pill">Comprar ahora</span>
+              </div>
+
+              <div class="mini-hero" id="cfg-prev-hero-bg">
+                <div class="mini-hero-overlay"></div>
+                <div class="mini-hero-text">
+                  <strong id="cfg-prev-hero-titulo">Tu entretenimiento favorito al mejor precio</strong>
+                  <p id="cfg-prev-hero-subtitulo">Consulta precios en Córdobas y combos en Nicaragua.</p>
+                </div>
+              </div>
+
+              <div class="mini-banners-wrap">
+                <div class="mini-banner" id="cfg-prev-duo-bg">
+                  <div class="mini-banner-overlay"></div>
+                  <div class="mini-banner-text">
+                    <span class="mini-pill-amber">COMBOS ×2</span>
+                    <strong id="cfg-prev-duo-titulo">Lleva 2 plataformas y ahorra hasta 20% cada mes</strong>
+                    <p id="cfg-prev-duo-subtitulo">Arma tu Combo ×2 con tus plataformas favoritas.</p>
+                  </div>
+                </div>
+
+                <div class="mini-banner" id="cfg-prev-trio-bg">
+                  <div class="mini-banner-overlay"></div>
+                  <div class="mini-banner-text">
+                    <span class="mini-pill-amber">COMBOS ×3</span>
+                    <strong id="cfg-prev-trio-titulo">3 plataformas juntas al mejor precio del mes</strong>
+                    <p id="cfg-prev-trio-subtitulo">Cine, series y música con nuestro mayor descuento.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mini-footer">
+                <span class="mini-logo-light"><strong>Miperfil</strong><span>Nica</span></span>
+                <div class="mini-footer-contact">
+                  <span id="cfg-prev-telefono">+505 7614-5799</span>
+                  <span id="cfg-prev-correo">contacto@miperfilnica.com</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="editor-footer-wrap">
+            <hr class="editor-divider" />
+            <div class="editor-footer">
+              <button type="button" class="btn-secondary" id="cfg-btn-discard">✕ Descartar</button>
+              <button type="button" class="btn-primary" id="cfg-btn-save">Guardar Configuración</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="../js/admin.js?v=5"></script>
+  <script type="module" src="../js/admin.js?v=6"></script>
 </body>
 
 </html>

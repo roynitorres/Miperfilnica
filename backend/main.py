@@ -10,8 +10,9 @@ from core.config import settings
 from core.limiter import limiter
 from database.connection import Base, engine
 from dependencies.db import get_db
-from models import administrador, producto  # noqa: F401
+from models import administrador, configuracion, producto  # noqa: F401
 from routers.auth import router as auth_router
+from routers.configuracion import router as configuracion_router
 from routers.productos import router as productos_router
 
 Base.metadata.create_all(bind=engine)
@@ -54,6 +55,9 @@ if not settings.is_production:
 # Routers
 app.include_router(auth_router)
 app.include_router(productos_router)
+app.include_router(auth_router)
+app.include_router(productos_router)
+app.include_router(configuracion_router)
 
 
 @app.get("/api/health", tags=["Sistema"])

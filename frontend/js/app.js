@@ -404,9 +404,89 @@ async function loadCatalog() {
   }
 }
 
+// =========================================================
+// 5. CARGA DE CONFIGURACIÓN DINÁMICA DE LA TIENDA
+// =========================================================
+async function loadSiteConfig() {
+  try {
+    const res = await fetch(`${CONFIG.API_BASE_URL}/api/configuracion`);
+    if (!res.ok) return;
+    const cfg = await res.json();
+
+    // 1. WhatsApp de ventas global (afecta todos los botones y cards)
+    if (cfg.whatsapp_ventas) {
+      CONFIG.WHATSAPP_NUMBER = cfg.whatsapp_ventas;
+    }
+
+    // 2. Textos principales (Hero y Banners ×2 / ×3)
+    const setText = (selector, value) => {
+      const node = document.querySelector(selector);
+      if (node && value) node.textContent = value;
+    };
+
+    setText(".hero-content h1", cfg.hero_titulo);
+    setText(".hero-subtitle", cfg.hero_subtitulo);
+    setText(".banner-duo .banner-content h2", cfg.duo_titulo);
+    setText(".banner-duo .banner-content p", cfg.duo_subtitulo);
+    setText(".banner-trio .banner-content h2", cfg.trio_titulo);
+    setText(".banner-trio .banner-content p", cfg.trio_subtitulo);
+
+    // 3. Teléfono y correo en Footer y Drawer móvil
+    if (cfg.telefono_footer) {
+      const telClean = cfg.telefono_footer.replace(/[^+\d]/g, "");
+      document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
+        link.setAttribute("href", `tel:${telClean}`);
+        const span = link.querySelector("span");
+        if (span) span.textContent = cfg.telefono_footer;
+      });
+      const drawerMeta = document.querySelector(".drawer-meta");
+      if (drawerMeta) {
+        drawerMeta.replaceChildren();
+        const icon = document.createElement("i");
+        icon.className = "bi bi-telephone";
+        icon.setAttribute("aria-hidden", "true");
+        drawerMeta.append(icon, document.createTextNode(` ${cfg.telefono_footer} · Entrega en 15 min`));
+      }
+    }
+
+    if (cfg.correo_footer) {
+      document.querySelectorAll('a[href^="mailto:"]').forEach((link) => {
+        link.setAttribute("href", `mailto:${cfg.correo_footer}`);
+        const span = link.querySelector("span");
+        if (span) span.textContent = cfg.correo_footer;
+      });
+    }
+
+    // 4. Imágenes personalizadas PC y Móvil (si existen en BD, sobreescriben las oficiales)
+    const rootStyle = document.documentElement.style;
+    const setBgVar = (varName, path) => {
+      const url = buildImageUrl(path);
+      if (url) rootStyle.setProperty(varName, `url("${url}")`);
+    };
+
+    setBgVar("--hero-img-pc", cfg.hero_img_pc);
+    setBgVar("--hero-img-movil", cfg.hero_img_movil);
+    setBgVar("--duo-img-pc", cfg.duo_img_pc);
+    setBgVar("--duo-img-movil", cfg.duo_img_movil);
+    setBgVar("--trio-img-pc", cfg.trio_img_pc);
+    setBgVar("--trio-img-movil", cfg.trio_img_movil);
+
+    // 5. Efecto sutil opcional en Hero
+    const heroEl = document.querySelector(".hero");
+    if (heroEl) {
+      heroEl.classList.remove("effect-nieve", "effect-destellos");
+      if (cfg.efecto_hero === "nieve") heroEl.classList.add("effect-nieve");
+      if (cfg.efecto_hero === "destellos") heroEl.classList.add("effect-destellos");
+    }
+  } catch (err) {
+    console.warn("Usando configuración por defecto:", err);
+  }
+}
+
 // Inicialización
-document.addEventListener("DOMContentLoaded", () => {
-  initWhatsAppButtons();
+document.addEventListener("DOMContentLoaded", async () => {
   initMobileMenu();
+  await loadSiteConfig();
+  initWhatsAppButtons();
   loadCatalog();
 });

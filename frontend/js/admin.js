@@ -1,4 +1,5 @@
 import { CONFIG, buildImageUrl, formatCordobas } from "./config.js";
+import { initConfigPanel, loadConfigPanel } from "./admin-config.js?v=1";
 
 const CATEGORY_META = {
   Individual: {
@@ -58,6 +59,8 @@ const el = {
   btnSidebarToggle: document.getElementById("btn-sidebar-toggle"),
   sidebarBtns: document.querySelectorAll(".sidebar-btn"),
   btnLogout: document.getElementById("btn-logout"),
+  catalogView: document.getElementById("catalog-view"),
+  configView: document.getElementById("config-view"),
 
   sectionTitle: document.getElementById("section-title"),
   sectionSubtitle: document.getElementById("section-subtitle"),
@@ -252,11 +255,25 @@ function getMaxPlatforms(cat = el.fieldCategoria.value) {
 
 function setActiveCategory(categoria, autoSelectFirst = true) {
   state.activeCategory = categoria;
-  const meta = CATEGORY_META[categoria] || CATEGORY_META.Individual;
 
   el.sidebarBtns.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.category === categoria);
   });
+
+  const esConfig = categoria === "Configuracion";
+  el.catalogView?.classList.toggle("hidden", esConfig);
+  el.configView?.classList.toggle("hidden", !esConfig);
+  el.btnNewTop?.classList.toggle("hidden", esConfig);
+
+  if (esConfig) {
+    el.sectionTitle.textContent = "Configuración de la Página";
+    el.sectionSubtitle.textContent =
+      "Personaliza imágenes (PC y Móvil), títulos, subtítulos, WhatsApp, teléfono y correo de miperfilnica.com.";
+    loadConfigPanel();
+    return;
+  }
+
+  const meta = CATEGORY_META[categoria] || CATEGORY_META.Individual;
 
   el.sectionTitle.textContent = meta.headerTitle;
   el.sectionSubtitle.textContent = meta.headerSub;
@@ -975,9 +992,10 @@ async function init() {
   // Vinculamos el botón del sidebar de inmediato para que nunca falle
   initSidebarToggle();
 
-  try {
+    try {
     await apiFetch("/api/auth/me");
     bindEvents();
+    initConfigPanel({ apiFetch, showToast });
     await fetchAllProducts();
     setActiveCategory("Individual", true);
   } catch {
